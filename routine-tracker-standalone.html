@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Evening Compass</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #232118;
+    --surface3: #2c2920;
+    --border: #35322a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6330;
+    --cream: #f5eed8;
+    --muted: #7a7468;
+    --text: #e8e0cc;
+    --green: #6ab187;
+    --red: #c97070;
+    --blue: #6a9ab1;
+    --purple: #9a7ab1;
+    --orange: #c9884c;
+
+    --cat-family: var(--green);
+    --cat-career: var(--blue);
+    --cat-financial: var(--gold);
+    --cat-self: var(--purple);
+    --cat-social: var(--orange);
+    --cat-health: var(--red);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 28px 32px 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    color: var(--gold-light);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .header-left .subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .date-display {
+    text-align: right;
+  }
+
+  .date-display .day-name {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .date-display .full-date {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--cream);
+  }
+
+  .streak-badge {
+    background: linear-gradient(135deg, #3d2f0d, #5c4519);
+    border: 1px solid var(--gold-dim);
+    border-radius: 12px;
+    padding: 8px 14px;
+    text-align: center;
+    cursor: default;
+  }
+
+  .streak-badge .streak-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .streak-badge .streak-label {
+    font-size: 0.65rem;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active {
+    color: var(--gold-light);
+    background: var(--surface2);
+    border-color: var(--gold-dim);
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 130px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .progress-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .ring-container { position: relative; width: 110px; height: 110px; }
+  .ring-container svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 8; }
+  .ring-fill { fill: none; stroke: var(--gold); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-text .pct { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--gold-light); line-height: 1; }
+  .ring-text .pct-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .ring-subtitle { font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+  /* Category summary list in sidebar */
+  .cat-summary { display: flex; flex-direction: column; gap: 8px; }
+  .cat-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cat-summary-item:hover { border-color: var(--muted); background: var(--surface2); }
+  .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .cat-summary-name { font-size: 0.82rem; font-weight: 500; flex: 1; }
+  .cat-summary-pct { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .cat-mini-bar { height: 3px; background: var(--surface3); border-radius: 99px; overflow: hidden; flex: 1; }
+  .cat-mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+  /* Weekly mini calendar */
+  .week-strip { display: flex; gap: 6px; }
+  .week-day-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .week-day-btn:hover { border-color: var(--muted); }
+  .week-day-btn.active { background: var(--surface2); border-color: var(--gold-dim); }
+  .week-day-btn.today { border-color: var(--gold); }
+  .week-day-btn .wday-name { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .week-day-btn .wday-num { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--text); }
+  .week-day-btn .wday-dot { width: 5px; height: 5px; border-radius: 50%; margin: 4px auto 0; }
+  .wday-dot.done { background: var(--green); }
+  .wday-dot.partial { background: var(--gold); }
+  .wday-dot.none { background: var(--border); }
+
+  .sidebar-section-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0 2px;
+  }
+
+  /* CONTENT AREA */
+  .content { padding: 28px 32px; overflow-y: auto; }
+
+  /* PAGE: TODAY */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .today-greeting {
+    margin-bottom: 28px;
+  }
+  .today-greeting h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+  .today-greeting p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 6px;
+  }
+
+  .category-section { margin-bottom: 32px; }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .cat-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .cat-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--cream); }
+  .cat-desc { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+  .cat-progress-bar {
+    height: 3px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-left: auto;
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .cat-progress-bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+  .cat-pct-text { font-size: 0.75rem; color: var(--muted); margin-left: 8px; min-width: 30px; }
+
+  /* TASK CARDS */
+  .tasks-grid { display: flex; flex-direction: column; gap: 8px; }
+
+  .task-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 99px 0 0 99px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .task-card:hover { border-color: var(--muted); background: var(--surface2); }
+  .task-card.done { opacity: 0.6; }
+  .task-card.done::before { opacity: 1; }
+  .task-card.done .task-name { text-decoration: line-through; color: var(--muted); }
+
+  .task-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-size: 0.8rem;
+  }
+  .task-card.done .task-check {
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .task-body { flex: 1; }
+  .task-name { font-size: 0.9rem; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .task-detail { font-size: 0.75rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .task-badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .task-time {
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .free-badge {
+    background: #1e3a2a;
+    color: var(--green);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* REFLECTION */
+  .reflection-card {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .reflection-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--cream);
+    margin-bottom: 14px;
+  }
+  .reflection-questions { display: flex; flex-direction: column; gap: 12px; }
+  .reflection-q { font-size: 0.82rem; color: var(--text); margin-bottom: 5px; }
+  .reflection-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    resize: none;
+    min-height: 64px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .reflection-input:focus { border-color: var(--gold-dim); }
+  .reflection-input::placeholder { color: var(--muted); }
+
+  .save-btn {
+    margin-top: 14px;
+    padding: 10px 22px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none;
+    border-radius: 8px;
+    color: #0f0e0c;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .save-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(201,168,76,0.3); }
+
+  /* PAGE: PROGRESS */
+  .progress-page-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .stat-card h3 { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--cream); margin-bottom: 16px; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 0.75rem; color: var(--muted); width: 70px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+  .bar-val { font-size: 0.72rem; color: var(--muted); width: 28px; text-align: right; flex-shrink: 0; }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .heatmap-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    cursor: default;
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .heatmap-cell:hover { transform: scale(1.3); z-index: 5; }
+  .heatmap-labels {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .heatmap-label { font-size: 0.6rem; color: var(--muted); text-align: center; }
+
+  /* PAGE: BUDGET */
+  .budget-section { max-width: 700px; }
+  .budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .budget-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .budget-card h4 { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .budget-amount { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--cream); }
+  .budget-amount.positive { color: var(--green); }
+  .budget-amount.warning { color: var(--orange); }
+  .budget-desc { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .budget-row:last-child { border-bottom: none; }
+  .budget-row-label { color: var(--text); }
+  .budget-row-amount { color: var(--muted); font-weight: 500; }
+  .budget-row-amount.allocated { color: var(--gold); }
+
+  /* PAGE: SCHEDULE */
+  .schedule-timeline { position: relative; margin-top: 24px; }
+  .timeline-line {
+    position: absolute;
+    left: 70px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .timeline-block {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .timeline-time {
+    width: 60px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+    padding-top: 12px;
+    flex-shrink: 0;
+  }
+  .timeline-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid;
+    position: absolute;
+    left: 65px;
+    top: 16px;
+    background: var(--bg);
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .timeline-content {
+    flex: 1;
+    margin-left: 20px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .timeline-content:hover { border-color: var(--muted); background: var(--surface2); }
+  .timeline-title { font-size: 0.87rem; font-weight: 500; color: var(--text); }
+  .timeline-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .timeline-block.current .timeline-content {
+    border-color: var(--gold-dim);
+    background: var(--surface2);
+  }
+  .timeline-block.current .timeline-dot { background: var(--gold); border-color: var(--gold); }
+
+  /* Utility */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-head h2 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--cream); }
+  .section-head p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--gold-dim);
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Mood selector */
+  .mood-row { display: flex; gap: 10px; margin-top: 8px; }
+  .mood-btn {
+    flex: 1;
+    padding: 10px 4px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-size: 1.3rem;
+  }
+  .mood-btn:hover { border-color: var(--muted); transform: scale(1.05); }
+  .mood-btn.selected { border-color: var(--gold); background: var(--surface3); }
+  .mood-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+
+  .win-input {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .win-input input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .win-input input:focus { border-color: var(--gold-dim); }
+  .win-input input::placeholder { color: var(--muted); }
+  .add-btn {
+    padding: 9px 14px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--gold-light);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .add-btn:hover { background: var(--surface2); border-color: var(--gold-dim); }
+  .wins-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .win-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    background: #1a2e1e;
+    border: 1px solid #2a4030;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--green);
+  }
+  .win-item::before { content: '✓'; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .header { padding: 16px 20px; }
+    .nav-tabs { padding: 12px 20px; }
+    .content { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <h1>Evening Compass</h1>
+    <div class="subtitle">Your After-Work Routine</div>
+  </div>
+  <div class="header-right">
+    <div class="date-display">
+      <div class="day-name" id="dayName"></div>
+      <div class="full-date" id="fullDate"></div>
+    </div>
+    <div class="streak-badge">
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">Day Streak 🔥</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-tab active" data-page="today">Today</div>
+  <div class="nav-tab" data-page="schedule">Schedule</div>
+  <div class="nav-tab" data-page="progress">Progress</div>
+  <div class="nav-tab" data-page="budget">Budget & Goals</div>
+  <div class="nav-tab" data-page="settings">Customize</div>
+</nav>
+
+<div class="main">
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-section-label">This Week</div>
+      <div class="week-strip" id="weekStrip" style="margin-top: 10px;"></div>
+    </div>
+
+    <div class="progress-ring-wrap">
+      <div class="ring-container">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle class="ring-bg" cx="55" cy="55" r="46"/>
+          <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="46" stroke-dasharray="289" stroke-dashoffset="289"/>
+        </svg>
+        <div class="ring-text">
+          <div class="pct" id="ringPct">0%</div>
+          <div class="pct-label">Done</div>
+        </div>
+      </div>
+      <div class="ring-subtitle">Today's routine completion</div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-label" style="margin-bottom:10px;">Life Categories</div>
+      <div class="cat-summary" id="catSummary"></div>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- TODAY PAGE -->
+    <div class="page active" id="page-today">
+      <div class="today-greeting">
+        <h2 id="greetingText">Good Evening.</h2>
+        <p id="greetingSubtext">Here's your plan to make today count.</p>
+      </div>
+
+      <div id="categorySections"></div>
+
+      <div class="reflection-card">
+        <h3>Daily Check-In</h3>
+        <div style="margin-bottom:14px;">
+          <div class="reflection-q">How are you feeling tonight?</div>
+          <div class="mood-row" id="moodRow">
+            <div class="mood-btn" data-mood="rough">😔<div class="mood-label">Rough</div></div>
+            <div class="mood-btn" data-mood="okay">😐<div class="mood-label">Okay</div></div>
+            <div class="mood-btn" data-mood="good">🙂<div class="mood-label">Good</div></div>
+            <div class="mood-btn" data-mood="great">😄<div class="mood-label">Great</div></div>
+            <div class="mood-btn" data-mood="fire">🔥<div class="mood-label">Fire</div></div>
+          </div>
+        </div>
+        <div class="reflection-questions">
+          <div>
+            <div class="reflection-q">What's one thing you're proud of today?</div>
+            <div class="win-input">
+              <input type="text" id="winInput" placeholder="e.g. Did the dishes without being asked...">
+              <button class="add-btn" onclick="addWin()">+</button>
+            </div>
+            <div class="wins-list" id="winsList"></div>
+          </div>
+          <div>
+            <div class="reflection-q">What's something you want to do differently tomorrow?</div>
+            <textarea class="reflection-input" id="improvementInput" placeholder="Be honest — no judgment here..."></textarea>
+          </div>
+        </div>
+        <button class="save-btn" onclick="saveCheckin()">Save Check-In ✓</button>
+      </div>
+    </div>
+
+    <!-- SCHEDULE PAGE -->
+    <div class="page" id="page-schedule">
+      <div class="section-head">
+        <div>
+          <h2>Evening Schedule</h2>
+          <p>A realistic, flexible after-work routine — not a prison sentence.</p>
+        </div>
+      </div>
+      <div class="schedule-timeline" id="scheduleTimeline">
+        <div class="timeline-line"></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS PAGE -->
+    <div class="page" id="page-progress">
+      <div class="section-head">
+        <div>
+          <h2>Your Progress</h2>
+          <p>Patterns show up over time — here's what you're building.</p>
+        </div>
+      </div>
+      <div class="progress-page-grid" id="progressGrid"></div>
+    </div>
+
+    <!-- BUDGET PAGE -->
+    <div class="page" id="page-budget">
+      <div class="section-head">
+        <div>
+          <h2>Budget & Financial Goals</h2>
+          <p>Guilt-free spending starts with a plan.</p>
+        </div>
+      </div>
+      <div class="budget-section" id="budgetSection"></div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="section-head">
+        <div>
+          <h2>Customize Your Routine</h2>
+          <p>Make this yours. Add, remove, or rename any task.</p>
+        </div>
+      </div>
+      <div id="settingsContent"></div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA MODEL
+// ═══════════════════════════════════════════════════════════════
+
+const DEFAULT_CATEGORIES = [
+  {
+    id: 'family',
+    name: 'Family & Relationships',
+    emoji: '🏠',
+    color: '#6ab187',
+    bgColor: '#1a2e1e',
+    desc: 'The people who matter most',
+    tasks: [
+      { id: 'f1', name: 'Sit down for dinner together (no phones)', detail: 'Even 20 min of real connection counts.', time: '~20 min', free: true },
+      { id: 'f2', name: 'Ask one meaningful question', detail: 'Ask your family "What was a highlight of your day?" Listen to actually listen.', time: '5 min', free: true },
+      { id: 'f3', name: 'Send one text to someone you care about', detail: 'A friend, parent, or old contact — just check in.', time: '2 min', free: true },
+      { id: 'f4', name: 'Weekend: Plan one family activity', detail: 'Something free or cheap — a walk, a game, a movie at home.', time: '5 min', free: true, weekendOnly: true },
+    ]
+  },
+  {
+    id: 'career',
+    name: 'Career & Growth',
+    emoji: '📈',
+    color: '#6a9ab1',
+    bgColor: '#1a232e',
+    desc: 'Invest 30 min a day in your future self',
+    tasks: [
+      { id: 'c1', name: 'Read or listen: 15 min industry/skill content', detail: 'Podcast, article, YouTube — anything that sharpens your edge.', time: '15 min', free: true },
+      { id: 'c2', name: 'Write down one career goal or idea', detail: 'Your brain works on problems you write down. Build the habit.', time: '5 min', free: true },
+      { id: 'c3', name: 'Weekly: Update resume or LinkedIn if relevant', detail: 'One small update a week = always prepared.', time: '15 min', free: true, weeklyOnly: true },
+      { id: 'c4', name: 'Plan tomorrow\'s top 3 work priorities', detail: 'Write 3 tasks you need to accomplish tomorrow — before bed.', time: '5 min', free: true },
+    ]
+  },
+  {
+    id: 'financial',
+    name: 'Financial Goals',
+    emoji: '💰',
+    color: '#c9a84c',
+    bgColor: '#2a220d',
+    desc: 'Small habits = big outcomes over time',
+    tasks: [
+      { id: 'fi1', name: 'Log today\'s spending', detail: 'Takes 2 minutes. Awareness is step one to control.', time: '2 min', free: true },
+      { id: 'fi2', name: 'Weekly: Review budget vs actuals', detail: 'Check your budget page here once a week — Sunday works great.', time: '10 min', free: true, weeklyOnly: true },
+      { id: 'fi3', name: 'Monthly: Transfer to savings goal', detail: 'Even $20 moves the needle. Automate it if you can.', time: '5 min', free: true, monthlyOnly: true },
+      { id: 'fi4', name: 'Identify one non-essential spend to skip this week', detail: 'Not forever — just this week. Replace it with something free.', time: '3 min', free: true, weeklyOnly: true },
+    ]
+  },
+  {
+    id: 'self',
+    name: 'You Time',
+    emoji: '⚡',
+    color: '#9a7ab1',
+    bgColor: '#231a2e',
+    desc: 'The stuff that recharges you — guilt-free',
+    tasks: [
+      { id: 's1', name: 'Do something you enjoy for 20 min', detail: 'Games, driving range practice, music, whatever refills your tank. No guilt.', time: '20+ min', free: true },
+      { id: 's2', name: 'Spend 10 min outside', detail: 'Walk around the block. Just breathing outside counts.', time: '10 min', free: true },
+      { id: 's3', name: 'No-scroll wind-down (last 30 min before bed)', detail: 'Read, journal, or just be quiet. Screens sabotage sleep.', time: '30 min', free: true },
+    ]
+  },
+  {
+    id: 'social',
+    name: 'Social Life',
+    emoji: '🤝',
+    color: '#c9884c',
+    bgColor: '#2e1e0d',
+    desc: 'You need your people — make space for them',
+    tasks: [
+      { id: 'so1', name: 'Send a real message (not just a react)', detail: 'Text a friend something personal. Takes 60 seconds.', time: '1 min', free: true },
+      { id: 'so2', name: 'Weekly: Schedule a free hangout', detail: 'A walk, a drive, watching a game — plan something low cost.', time: '5 min', free: true, weeklyOnly: true },
+      { id: 'so3', name: 'Call someone instead of texting', detail: 'Once a week, pick up the phone and have a real conversation.', time: '10-20 min', free: true, weeklyOnly: true },
+    ]
+  },
+  {
+    id: 'health',
+    name: 'Health & Reset',
+    emoji: '🌿',
+    color: '#c97070',
+    bgColor: '#2e1a1a',
+    desc: 'Body and mind maintenance — non-negotiable',
+    tasks: [
+      { id: 'h1', name: 'Move your body for 20 min', detail: 'Walk, stretch, pushups, YouTube workout — free and effective.', time: '20 min', free: true },
+      { id: 'h2', name: 'Prep tomorrow\'s clothes or bag tonight', detail: 'Morning you will thank evening you.', time: '5 min', free: true },
+      { id: 'h3', name: 'Drink a glass of water before bed', detail: 'Simple. Effective. You\'re probably dehydrated right now.', time: '1 min', free: true },
+      { id: 'h4', name: 'In bed by your target time', detail: 'Set a consistent bedtime. Sleep is the #1 multiplier.', time: 'All night', free: true },
+    ]
+  },
+];
+
+const SCHEDULE_BLOCKS = [
+  { time: '5:00 PM', title: 'Decompress', sub: 'Change clothes, breathe, transition from work mode. No decisions yet.', color: '#9a7ab1' },
+  { time: '5:20 PM', title: 'Quick household win', sub: 'ONE task — laundry, dishes, pick up. Just one. Then stop.', color: '#6ab187' },
+  { time: '5:40 PM', title: 'Family / connection time', sub: 'Be present with family. Dinner together if possible.', color: '#6ab187' },
+  { time: '6:30 PM', title: 'YOU time', sub: 'Games, driving range, music — whatever recharges you. Scheduled, guilt-free.', color: '#9a7ab1' },
+  { time: '7:00 PM', title: 'Growth window', sub: 'Career reading, skill-building, budgeting review. 30 min max.', color: '#6a9ab1' },
+  { time: '7:30 PM', title: 'Social connection', sub: 'Text, call, or hangout. One meaningful reach-out.', color: '#c9884c' },
+  { time: '8:00 PM', title: 'Physical reset', sub: 'Walk, stretch, workout — 20 min minimum.', color: '#c97070' },
+  { time: '8:30 PM', title: 'Plan tomorrow', sub: 'Write 3 priorities. Log spending. Take 10 min to set up tomorrow.', color: '#c9a84c' },
+  { time: '9:00 PM', title: 'Wind-down begins', sub: 'No screens after this. Read, journal, or quiet time.', color: '#9a7ab1' },
+  { time: '9:30 PM', title: 'Bed prep & target lights out', sub: 'Clothes laid out, bag ready. Consistent sleep = everything.', color: '#6ab187' },
+];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('eveningCompass') || '{}'); } catch(e) { return {}; }
+}
+function saveState(state) {
+  localStorage.setItem('eveningCompass', JSON.stringify(state));
+}
+
+let state = loadState();
+if (!state.completions) state.completions = {}; // date -> { taskId: bool }
+if (!state.reflections) state.reflections = {}; // date -> { mood, improvement, wins }
+if (!state.budget) state.budget = { monthly: 3000, categories: { fun: 50, savings: 300, food: 400, transport: 150, misc: 200 }, spent: { fun: 0, savings: 0, food: 0, transport: 0, misc: 0 }, spending: [] };
+if (!state.streak) state.streak = 0;
+
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getTodayCompletions() {
+  return state.completions[todayKey()] || {};
+}
+
+function setTaskDone(taskId, done) {
+  if (!state.completions[todayKey()]) state.completions[todayKey()] = {};
+  state.completions[todayKey()][taskId] = done;
+  saveState(state);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+
+function init() {
+  updateHeader();
+  buildWeekStrip();
+  buildCategorySections();
+  buildCatSummary();
+  buildSchedule();
+  buildProgress();
+  buildBudget();
+  buildSettings();
+  updateRing();
+  restoreCheckin();
+
+  // Mood
+  document.querySelectorAll('.mood-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+}
+
+// Nav wired immediately — does not depend on init()
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    var page = document.getElementById('page-' + tab.dataset.page);
+    if (page) { page.classList.add('active'); }
+    var content = document.querySelector('.content');
+    if (content) content.scrollTop = 0;
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════════════════════════
+
+function updateHeader() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('dayName').textContent = days[now.getDay()];
+  document.getElementById('fullDate').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+
+  const h = now.getHours();
+  const greet = h < 12 ? 'Good Morning.' : h < 17 ? 'Good Afternoon.' : 'Good Evening.';
+  document.getElementById('greetingText').textContent = greet;
+
+  // compute streak
+  let streak = 0;
+  let d = new Date();
+  for (let i = 0; i < 30; i++) {
+    const key = d.toISOString().split('T')[0];
+    const comps = state.completions[key] || {};
+    const total = DEFAULT_CATEGORIES.reduce((sum, cat) => sum + cat.tasks.length, 0);
+    const done = Object.values(comps).filter(Boolean).length;
+    if (done / total >= 0.5) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  state.streak = streak;
+  document.getElementById('streakNum').textContent = streak;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WEEK STRIP
+// ═══════════════════════════════════════════════════════════════
+
+function buildWeekStrip() {
+  const strip = document.getElementById('weekStrip');
+  const today = new Date();
+  const days = ['S','M','T','W','T','F','S'];
+  // Get start of week (Sunday)
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay());
+
+  strip.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    const key = d.toISOString().split('T')[0];
+    const todayKey2 = today.toISOString().split('T')[0];
+    const comps = state.completions[key] || {};
+    const total = DEFAULT_CATEGORIES.reduce((sum, cat) => sum + cat.tasks.length, 0);
+    const done = Object.values(comps).filter(Boolean).length;
+    const pct = total > 0 ? done / total : 0;
+
+    const dotClass = pct === 0 ? 'none' : pct >= 0.75 ? 'done' : 'partial';
+    const isToday = key === todayKey2;
+
+    const btn = document.createElement('div');
+    btn.className = 'week-day-btn' + (isToday ? ' active today' : '');
+    btn.innerHTML = `
+      <div class="wday-name">${days[d.getDay()]}</div>
+      <div class="wday-num">${d.getDate()}</div>
+      <div class="wday-dot ${dotClass}"></div>
+    `;
+    strip.appendChild(btn);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CATEGORY SECTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function buildCategorySections() {
+  const container = document.getElementById('categorySections');
+  const comps = getTodayCompletions();
+  container.innerHTML = '';
+
+  DEFAULT_CATEGORIES.forEach(cat => {
+    const done = cat.tasks.filter(t => comps[t.id]).length;
+    const total = cat.tasks.length;
+    const pct = Math.round(done / total * 100);
+
+    const section = document.createElement('div');
+    section.className = 'category-section';
+    section.id = 'cat-' + cat.id;
+
+    section.innerHTML = `
+      <div class="cat-header">
+        <div class="cat-icon" style="background:${cat.bgColor}; color:${cat.color}">${cat.emoji}</div>
+        <div>
+          <div class="cat-title">${cat.name}</div>
+          <div class="cat-desc">${cat.desc}</div>
+        </div>
+        <div class="cat-progress-bar">
+          <div class="cat-progress-bar-fill" style="width:${pct}%; background:${cat.color}"></div>
+        </div>
+        <div class="cat-pct-text">${pct}%</div>
+      </div>
+      <div class="tasks-grid">
+        ${cat.tasks.map(t => buildTaskCard(t, comps[t.id], cat)).join('')}
+      </div>
+    `;
+
+    container.appendChild(section);
+  });
+
+  // Attach click handlers
+  document.querySelectorAll('.task-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const taskId = card.dataset.taskId;
+      const catId = card.dataset.catId;
+      const isDone = card.classList.contains('done');
+      setTaskDone(taskId, !isDone);
+      rebuildSection(catId);
+      updateRing();
+      buildCatSummary();
+      buildWeekStrip();
+    });
+  });
+}
+
+function buildTaskCard(task, done, cat) {
+  const badges = [];
+  if (task.weekendOnly) badges.push(`<span class="task-badge" style="background:${cat.bgColor}; color:${cat.color}">Weekend</span>`);
+  if (task.weeklyOnly) badges.push(`<span class="task-badge" style="background:${cat.bgColor}; color:${cat.color}">Weekly</span>`);
+  if (task.monthlyOnly) badges.push(`<span class="task-badge" style="background:${cat.bgColor}; color:${cat.color}">Monthly</span>`);
+  if (task.free) badges.push(`<span class="free-badge">Free</span>`);
+
+  return `
+    <div class="task-card ${done ? 'done' : ''}" data-task-id="${task.id}" data-cat-id="${cat.id}"
+      style="${done ? `--before-color:${cat.color}` : ''}">
+      <style>.task-card.done[data-task-id="${task.id}"]::before { background: ${cat.color}; } .task-card.done[data-task-id="${task.id}"] .task-check { background: ${cat.color}; }</style>
+      <div class="task-check">${done ? '✓' : ''}</div>
+      <div class="task-body">
+        <div class="task-name">${task.name}</div>
+        <div class="task-detail">${task.detail}</div>
+      </div>
+      <div class="task-meta">
+        ${badges.join('')}
+        <span class="task-time">${task.time}</span>
+      </div>
+    </div>
+  `;
+}
+
+function rebuildSection(catId) {
+  const cat = DEFAULT_CATEGORIES.find(c => c.id === catId);
+  const comps = getTodayCompletions();
+  const section = document.getElementById('cat-' + catId);
+  const done = cat.tasks.filter(t => comps[t.id]).length;
+  const total = cat.tasks.length;
+  const pct = Math.round(done / total * 100);
+
+  section.querySelector('.cat-progress-bar-fill').style.width = pct + '%';
+  section.querySelector('.cat-pct-text').textContent = pct + '%';
+  section.querySelector('.tasks-grid').innerHTML = cat.tasks.map(t => buildTaskCard(t, comps[t.id], cat)).join('');
+
+  // re-attach handlers for this section
+  section.querySelectorAll('.task-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const taskId = card.dataset.taskId;
+      const catId2 = card.dataset.catId;
+      const isDone = card.classList.contains('done');
+      setTaskDone(taskId, !isDone);
+      rebuildSection(catId2);
+      updateRing();
+      buildCatSummary();
+      buildWeekStrip();
+      if (!isDone) showToast('Task complete 🎯');
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RING & SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+
+function updateRing() {
+  const comps = getTodayCompletions();
+  const total = DEFAULT_CATEGORIES.reduce((sum, cat) => sum + cat.tasks.length, 0);
+  const done = Object.values(comps).filter(Boolean).length;
+  const pct = total > 0 ? done / total : 0;
+
+  const circumference = 289;
+  const offset = circumference - pct * circumference;
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = Math.round(pct * 100) + '%';
+
+  // Color ring by completion
+  const col = pct < 0.33 ? '#c97070' : pct < 0.66 ? '#c9a84c' : '#6ab187';
+  document.getElementById('ringFill').style.stroke = col;
+
+  const sub = pct === 0 ? 'Let\'s get started' : pct < 0.5 ? 'Good momentum' : pct < 1 ? 'Almost there!' : '🎉 Crushed it!';
+  document.querySelector('.ring-subtitle').textContent = sub;
+}
+
+function buildCatSummary() {
+  const comps = getTodayCompletions();
+  const container = document.getElementById('catSummary');
+  container.innerHTML = '';
+  DEFAULT_CATEGORIES.forEach(cat => {
+    const done = cat.tasks.filter(t => comps[t.id]).length;
+    const total = cat.tasks.length;
+    const pct = Math.round(done / total * 100);
+
+    const item = document.createElement('div');
+    item.className = 'cat-summary-item';
+    item.innerHTML = `
+      <div class="cat-dot" style="background:${cat.color}"></div>
+      <div style="flex:1">
+        <div class="cat-summary-name" style="color:${cat.color}">${cat.emoji} ${cat.name}</div>
+        <div class="cat-mini-bar" style="margin-top:4px">
+          <div class="cat-mini-bar-fill" style="width:${pct}%; background:${cat.color}"></div>
+        </div>
+      </div>
+      <div class="cat-summary-pct">${done}/${total}</div>
+    `;
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelector('[data-page="today"]').classList.add('active');
+      document.getElementById('page-today').classList.add('active');
+      setTimeout(() => {
+        document.getElementById('cat-' + cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    });
+    container.appendChild(item);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SCHEDULE
+// ═══════════════════════════════════════════════════════════════
+
+function buildSchedule() {
+  const tl = document.getElementById('scheduleTimeline');
+  const now = new Date();
+  const currentH = now.getHours() * 60 + now.getMinutes();
+
+  SCHEDULE_BLOCKS.forEach((block, i) => {
+    const [h, m] = block.time.split(':').map((x, idx) => {
+      if (idx === 1) { const [min, period] = x.split(' '); return parseInt(min) + (period === 'PM' && parseInt(m) !== 12 ? 0 : 0); }
+      return parseInt(x);
+    });
+    const parts = block.time.split(' ');
+    const timeParts = parts[0].split(':');
+    let bH = parseInt(timeParts[0]);
+    const isPM = block.time.includes('PM');
+    if (isPM && bH !== 12) bH += 12;
+    const bMin = parseInt(timeParts[1]);
+    const blockMinutes = bH * 60 + bMin;
+
+    const nextBlock = SCHEDULE_BLOCKS[i + 1];
+    let nextMinutes = 99999;
+    if (nextBlock) {
+      const np = nextBlock.time.split(' ')[0].split(':');
+      let nH = parseInt(np[0]);
+      if (nextBlock.time.includes('PM') && nH !== 12) nH += 12;
+      nextMinutes = nH * 60 + parseInt(np[1]);
+    }
+    const isCurrent = currentH >= blockMinutes && currentH < nextMinutes;
+
+    const div = document.createElement('div');
+    div.className = 'timeline-block' + (isCurrent ? ' current' : '');
+    div.innerHTML = `
+      <div class="timeline-time">${block.time}</div>
+      <div class="timeline-dot" style="border-color:${block.color}; ${isCurrent ? `background:${block.color}` : ''}"></div>
+      <div class="timeline-content">
+        <div class="timeline-title">${block.title} ${isCurrent ? '<span style="color:var(--gold-light);font-size:0.72rem;margin-left:6px;">← Now</span>' : ''}</div>
+        <div class="timeline-sub">${block.sub}</div>
+      </div>
+    `;
+    tl.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════════════════════════
+
+function buildProgress() {
+  const grid = document.getElementById('progressGrid');
+  grid.innerHTML = '';
+
+  // Category breakdown card
+  const catCard = document.createElement('div');
+  catCard.className = 'stat-card';
+  catCard.innerHTML = `<h3>This Week by Category</h3><div class="bar-chart" id="catBarChart"></div>`;
+  grid.appendChild(catCard);
+
+  // Compute weekly per-category
+  const today = new Date();
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay());
+  const weekData = {};
+  DEFAULT_CATEGORIES.forEach(cat => { weekData[cat.id] = { done: 0, total: 0 }; });
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    const key = d.toISOString().split('T')[0];
+    const comps = state.completions[key] || {};
+    DEFAULT_CATEGORIES.forEach(cat => {
+      cat.tasks.forEach(t => {
+        weekData[cat.id].total++;
+        if (comps[t.id]) weekData[cat.id].done++;
+      });
+    });
+  }
+
+  const chartEl = document.getElementById('catBarChart');
+  DEFAULT_CATEGORIES.forEach(cat => {
+    const { done, total } = weekData[cat.id];
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label">${cat.emoji} ${cat.name.split(' ')[0]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${cat.color}"></div></div>
+      <div class="bar-val">${pct}%</div>
+    `;
+    chartEl.appendChild(row);
+  });
+
+  // Heatmap card
+  const heatCard = document.createElement('div');
+  heatCard.className = 'stat-card';
+  const totalTasks = DEFAULT_CATEGORIES.reduce((sum, cat) => sum + cat.tasks.length, 0);
+
+  let heatHtml = '<h3>30-Day Completion Heatmap</h3>';
+  heatHtml += '<div class="heatmap-labels">';
+  ['S','M','T','W','T','F','S'].forEach(d => heatHtml += `<div class="heatmap-label">${d}</div>`);
+  heatHtml += '</div><div class="heatmap-grid">';
+
+  const refDate = new Date();
+  refDate.setDate(refDate.getDate() - refDate.getDay()); // Sunday
+  refDate.setDate(refDate.getDate() - 21); // go back 4 weeks
+
+  for (let i = 0; i < 35; i++) {
+    const d = new Date(refDate);
+    d.setDate(refDate.getDate() + i);
+    const key = d.toISOString().split('T')[0];
+    const comps = state.completions[key] || {};
+    const done = Object.values(comps).filter(Boolean).length;
+    const pct = totalTasks > 0 ? done / totalTasks : 0;
+    const opacity = pct === 0 ? 0.08 : 0.15 + pct * 0.85;
+    const isToday = key === todayKey();
+    heatHtml += `<div class="heatmap-cell" style="background:${pct > 0.7 ? '#6ab187' : pct > 0.4 ? '#c9a84c' : pct > 0 ? '#c97070' : '#35322a'}; opacity:${opacity}; outline:${isToday ? '2px solid var(--gold)' : 'none'}; outline-offset:1px;" title="${d.toDateString()}: ${Math.round(pct*100)}%"></div>`;
+  }
+  heatHtml += '</div>';
+  heatCard.innerHTML = heatHtml;
+  grid.appendChild(heatCard);
+
+  // Streak card
+  const streakCard = document.createElement('div');
+  streakCard.className = 'stat-card';
+  streakCard.innerHTML = `
+    <h3>Consistency Stats</h3>
+    <div style="display:flex; flex-direction:column; gap:14px; margin-top:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+        <div>
+          <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">Current Streak</div>
+          <div style="font-family:'DM Serif Display',serif; font-size:2rem; color:var(--gold-light); line-height:1.1;">${state.streak} days</div>
+        </div>
+        <div style="font-size:2rem;">🔥</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+        <div>
+          <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">This Week</div>
+          <div style="font-family:'DM Serif Display',serif; font-size:2rem; color:var(--blue); line-height:1.1;">${(() => {
+            let days2 = 0;
+            const sw = new Date(today);
+            sw.setDate(today.getDate() - today.getDay());
+            for (let i = 0; i <= today.getDay(); i++) {
+              const d2 = new Date(sw); d2.setDate(sw.getDate() + i);
+              const k = d2.toISOString().split('T')[0];
+              const c = state.completions[k] || {};
+              if (Object.values(c).filter(Boolean).length / totalTasks >= 0.5) days2++;
+            }
+            return days2 + '/7';
+          })()}</div>
+        </div>
+        <div style="font-size:2rem;">📅</div>
+      </div>
+      <div style="padding:12px; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">The Rule: <span style="color:var(--text)">Never miss twice.</span></div>
+        <div style="font-size:0.82rem; color:var(--muted); line-height:1.5;">Missing one day is human. Missing two is the start of a new habit. When you slip, get back on track tomorrow — no guilt, just action.</div>
+      </div>
+    </div>
+  `;
+  grid.appendChild(streakCard);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUDGET
+// ═══════════════════════════════════════════════════════════════
+
+function buildBudget() {
+  const section = document.getElementById('budgetSection');
+  const b = state.budget;
+  const totalSpent = Object.values(b.spent).reduce((a,v) => a+v, 0);
+  const remaining = b.monthly - totalSpent;
+
+  section.innerHTML = `
+    <div class="budget-grid">
+      <div class="budget-card">
+        <h4>Monthly Budget</h4>
+        <div class="budget-amount">$${b.monthly.toLocaleString()}</div>
+        <div class="budget-desc">Your target. Edit in settings.</div>
+      </div>
+      <div class="budget-card">
+        <h4>Remaining</h4>
+        <div class="budget-amount ${remaining > 200 ? 'positive' : 'warning'}">$${remaining.toLocaleString()}</div>
+        <div class="budget-desc">${remaining > 0 ? 'You\'re on track 👍' : 'Over budget — review your spending'}</div>
+      </div>
+      <div class="budget-card">
+        <h4>Fun Budget (Your "Yes" Money)</h4>
+        <div class="budget-amount" style="color:var(--purple)">$${b.categories.fun}</div>
+        <div class="budget-desc">Spent: $${b.spent.fun} — <span style="color:${b.spent.fun <= b.categories.fun ? 'var(--green)' : 'var(--red)'}">$${b.categories.fun - b.spent.fun} left</span></div>
+        <div style="margin-top:10px; font-size:0.78rem; color:var(--muted); line-height:1.5;">This is real money set aside for YOU — the driving range, games, whatever. If it's in budget, there's zero guilt.</div>
+      </div>
+      <div class="budget-card">
+        <h4>Savings Goal</h4>
+        <div class="budget-amount" style="color:var(--green)">$${b.categories.savings}/mo</div>
+        <div class="budget-desc">Saved this month: $${b.spent.savings}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-top: 0;">
+      <h3 style="font-family:'DM Serif Display',serif; font-size:1rem; color:var(--cream); margin-bottom:16px;">Log Today's Spending</h3>
+      <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <input type="number" id="spendAmount" placeholder="$0.00" style="flex:1; min-width:100px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.85rem; outline:none;">
+        <select id="spendCat" style="flex:1; min-width:120px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.85rem; outline:none;">
+          <option value="fun">Fun / Personal</option>
+          <option value="food">Food</option>
+          <option value="transport">Transport</option>
+          <option value="misc">Misc</option>
+        </select>
+        <input type="text" id="spendNote" placeholder="What was it?" style="flex:2; min-width:140px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.85rem; outline:none;">
+        <button class="save-btn" style="margin-top:0" onclick="logSpend()">Log</button>
+      </div>
+      <div id="spendLog" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <div style="margin-top:20px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;">
+      <h3 style="font-family:'DM Serif Display',serif; font-size:1rem; color:var(--cream); margin-bottom:4px;">The Money Mindset Shift</h3>
+      <p style="font-size:0.82rem; color:var(--muted); line-height:1.6; margin-bottom:12px;">The goal isn't to spend $0 on yourself — it's to spend intentionally. Budgeting your fun money removes the guilt and replaces it with permission. When it's planned, it's not wasteful.</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${[
+          ['Free alternatives to try', 'Driving range: bucket of balls ~$10-15 vs full round. Driving practice in empty lots. YouTube golf tips. At-home putting mat.'],
+          ['Social without spending', 'Host a game night. Watch the game at home. Go for a walk or hike. Potluck instead of restaurant.'],
+          ['Career investment = money back', '30 min/day on skills compounds. One raise or promotion = months of "fun budget" recovered.'],
+        ].map(([title, desc]) => `
+          <div style="padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:10px;">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--text); margin-bottom:3px;">${title}</div>
+            <div style="font-size:0.75rem; color:var(--muted); line-height:1.5;">${desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  renderSpendLog();
+}
+
+function logSpend() {
+  const amt = parseFloat(document.getElementById('spendAmount').value);
+  const cat = document.getElementById('spendCat').value;
+  const note = document.getElementById('spendNote').value || 'Misc';
+  if (!amt || isNaN(amt)) return;
+
+  state.budget.spent[cat] = (state.budget.spent[cat] || 0) + amt;
+  state.budget.spending.push({ amt, cat, note, date: todayKey() });
+  saveState(state);
+  document.getElementById('spendAmount').value = '';
+  document.getElementById('spendNote').value = '';
+  renderSpendLog();
+  showToast(`$${amt.toFixed(2)} logged ✓`);
+}
+
+function renderSpendLog() {
+  const log = document.getElementById('spendLog');
+  if (!log) return;
+  const recent = [...(state.budget.spending || [])].reverse().slice(0, 8);
+  log.innerHTML = recent.map(s => `
+    <div class="budget-row">
+      <span class="budget-row-label">${s.note} <span style="color:var(--muted);font-size:0.72rem">(${s.cat})</span></span>
+      <span class="budget-row-amount" style="color:var(--orange)">-$${s.amt.toFixed(2)}</span>
+    </div>
+  `).join('') || '<div style="font-size:0.8rem; color:var(--muted); text-align:center; padding:12px;">No spending logged yet — add something above.</div>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════
+
+function buildSettings() {
+  const el = document.getElementById('settingsContent');
+  el.innerHTML = `
+    <div style="max-width:600px;">
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px;">
+        <h3 style="font-family:'DM Serif Display',serif; font-size:1rem; color:var(--cream); margin-bottom:14px;">Budget Settings</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          ${[
+            ['Monthly Budget', 'monthly', state.budget.monthly],
+            ['Fun Money', 'fun', state.budget.categories.fun],
+            ['Monthly Savings Target', 'savings', state.budget.categories.savings],
+            ['Food Budget', 'food', state.budget.categories.food],
+          ].map(([label, key, val]) => `
+            <div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.08em;">${label}</div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="color:var(--muted);">$</span>
+                <input type="number" value="${val}" data-budget-key="${key}"
+                  style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 10px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.85rem; outline:none;"
+                  onchange="updateBudgetSetting(this)">
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px;">
+        <h3 style="font-family:'DM Serif Display',serif; font-size:1rem; color:var(--cream); margin-bottom:8px;">Reset Data</h3>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">Clear all completion data and start fresh. Your budget settings will be kept.</p>
+        <button onclick="resetData()" style="padding:9px 18px; background:transparent; border:1px solid var(--red); border-radius:8px; color:var(--red); font-family:'DM Sans',sans-serif; font-size:0.82rem; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='#2e1a1a'" onmouseout="this.style.background='transparent'">Reset Progress Data</button>
+      </div>
+
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;">
+        <h3 style="font-family:'DM Serif Display',serif; font-size:1rem; color:var(--cream); margin-bottom:8px;">The Philosophy</h3>
+        <div style="font-size:0.82rem; color:var(--muted); line-height:1.7;">
+          <p style="margin-bottom:10px;">This routine isn't about being perfect. It's about direction. If you complete 60% of this daily, you'll be in the top 10% of how intentionally most people live their evenings.</p>
+          <p style="margin-bottom:10px;"><strong style="color:var(--text)">The laundry trap:</strong> Repetitive tasks feel productive because they have a clear start and finish. Real growth is messier — so build in structured time for the big stuff, and let the chores have their small slot.</p>
+          <p><strong style="color:var(--text)">On the money fear:</strong> Budgeting your fun money doesn't mean spending it — it means you CAN spend it without guilt. The driving range isn't waste if it's planned. Unplanned spending is what creates regret.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateBudgetSetting(input) {
+  const key = input.dataset.budgetKey;
+  const val = parseFloat(input.value) || 0;
+  if (key === 'monthly') state.budget.monthly = val;
+  else state.budget.categories[key] = val;
+  saveState(state);
+  buildBudget();
+  showToast('Budget updated ✓');
+}
+
+function resetData() {
+  if (!confirm('Reset all completion data? Budget settings will be kept.')) return;
+  state.completions = {};
+  state.reflections = {};
+  state.streak = 0;
+  saveState(state);
+  buildCategorySections();
+  buildCatSummary();
+  updateRing();
+  buildWeekStrip();
+  buildProgress();
+  showToast('Data reset. Fresh start 🌱');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHECK-IN
+// ═══════════════════════════════════════════════════════════════
+
+function addWin() {
+  const input = document.getElementById('winInput');
+  const val = input.value.trim();
+  if (!val) return;
+  const list = document.getElementById('winsList');
+  const item = document.createElement('div');
+  item.className = 'win-item';
+  item.textContent = val;
+  list.appendChild(item);
+  input.value = '';
+  if (!state.reflections[todayKey()]) state.reflections[todayKey()] = {};
+  if (!state.reflections[todayKey()].wins) state.reflections[todayKey()].wins = [];
+  state.reflections[todayKey()].wins.push(val);
+  saveState(state);
+}
+
+function saveCheckin() {
+  const mood = document.querySelector('.mood-btn.selected')?.dataset.mood || '';
+  const improvement = document.getElementById('improvementInput').value;
+  if (!state.reflections[todayKey()]) state.reflections[todayKey()] = {};
+  state.reflections[todayKey()].mood = mood;
+  state.reflections[todayKey()].improvement = improvement;
+  saveState(state);
+  showToast('Check-in saved. Good work today 👊');
+}
+
+function restoreCheckin() {
+  const r = state.reflections[todayKey()];
+  if (!r) return;
+  if (r.mood) {
+    const btn = document.querySelector(`.mood-btn[data-mood="${r.mood}"]`);
+    if (btn) btn.classList.add('selected');
+  }
+  if (r.improvement) document.getElementById('improvementInput').value = r.improvement;
+  if (r.wins) {
+    const list = document.getElementById('winsList');
+    r.wins.forEach(w => {
+      const item = document.createElement('div');
+      item.className = 'win-item';
+      item.textContent = w;
+      list.appendChild(item);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GO
+// ═══════════════════════════════════════════════════════════════
+
+init();
+</script>
+</body>
+</html>
